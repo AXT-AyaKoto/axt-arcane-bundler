@@ -14,7 +14,12 @@ This is released under [the MIT License](./LICENSE).
 > [!NOTE]
 > このツールは、そのほとんどがAIによって実装された、いわゆるVibe-Codingプロダクトです。  
 > AIへの指示を行った私(綾坂こと)自身が使用しているためある程度品質については保証しますが、Vibe-Codingによるプロダクトであることには留意してください。  
-> なお、使用モデルはClaude Opus 5.5で、Claude Codeを利用しています。
+> なお、制作で使用しているAIモデルとその使用経路は以下のとおりです。
+>
+> |        使用経路 | 使用モデル                                                |
+> | --------------: | :-------------------------------------------------------- |
+> |     Claude Code | Claude Opus 5.5                                           |
+> | Antigravity IDE | Gemini 4 Neon / Gemini 4 Hydrogen                         |
 
 ## How to Use
 
@@ -29,7 +34,7 @@ This is released under [the MIT License](./LICENSE).
 
 ```sh
 # Node.js + pnpm
-pnpm dlx github:AXT-AyaKoto/axt-arcane-bundler
+pnpm dlx -s github:AXT-AyaKoto/axt-arcane-bundler
 ```
 
 ```sh
@@ -40,7 +45,7 @@ bunx github:AXT-AyaKoto/axt-arcane-bundler
 > [!TIP]
 > 実行バージョンを固定したい場合は、末尾に `#` とタグ名を付けます。
 > ```sh
-> pnpm dlx github:AXT-AyaKoto/axt-arcane-bundler#v0.5.0
+> pnpm dlx -s github:AXT-AyaKoto/axt-arcane-bundler#v0.5.0
 > bunx github:AXT-AyaKoto/axt-arcane-bundler#v0.5.0
 > ```
 

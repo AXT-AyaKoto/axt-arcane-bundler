@@ -1,33 +1,12 @@
-import { ARCANE_NAME, ARCANE_SCOPE, jsrFileUrl } from "./constants.ts";
+import { jsrFileUrl } from "./constants.ts";
 import { UserError } from "./errors.ts";
 import { fetchExportMap } from "./exports.ts";
 import { normalizePackagePath, resolveRelativePath } from "./path.ts";
+import { fetchVersionMeta, type ModuleGraph2 } from "./version.ts";
 import type { WizardSelection } from "./wizard.ts";
 
-interface ModuleGraphDependency {
-  type: string;
-  kind: string;
-  specifier: string;
-}
-
-interface ModuleGraphEntry {
-  dependencies?: ModuleGraphDependency[];
-}
-
-type ModuleGraph2 = Record<string, ModuleGraphEntry>;
-
-function versionMetaUrl(version: string): string {
-  return `https://jsr.io/@${ARCANE_SCOPE}/${ARCANE_NAME}/${version}_meta.json`;
-}
-
 async function fetchModuleGraph(version: string): Promise<ModuleGraph2> {
-  const response = await fetch(versionMetaUrl(version));
-  if (!response.ok) {
-    throw new Error(
-      `Failed to fetch version metadata for ${version} (${response.status}).`,
-    );
-  }
-  const data = (await response.json()) as { moduleGraph2?: ModuleGraph2 };
+  const data = await fetchVersionMeta(version);
   if (!data.moduleGraph2) {
     throw new Error(`Version metadata for ${version} has no moduleGraph2.`);
   }
@@ -60,7 +39,7 @@ function collectReachableModules(
 }
 
 const RELATIVE_IMPORT_RE =
-  /import\s+(?:type\s+)?(?:[\w*{}\s,]+\s+from\s+)?["'](\.\/[^"']+)["']\s*;?/g;
+  /import\s+(?:type\s+)?(?:[\w*{}\s,]+\s+from\s+)?["'](\.\.?\/[^"']+)["']\s*;?/g;
 
 async function fetchSource(version: string, pkgPath: string): Promise<string> {
   const response = await fetch(jsrFileUrl(version, pkgPath));
@@ -70,7 +49,7 @@ async function fetchSource(version: string, pkgPath: string): Promise<string> {
   return response.text();
 }
 
-function localDepsFromSource(source: string, pkgPath: string): string[] {
+export function localDepsFromSource(source: string, pkgPath: string): string[] {
   const deps: string[] = [];
   for (const match of source.matchAll(RELATIVE_IMPORT_RE)) {
     deps.push(resolveRelativePath(pkgPath, match[1]));

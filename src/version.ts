@@ -3,8 +3,41 @@ import {
   arcaneSpecifier,
   ARCANE_PACKAGE,
   JSR_META_URL,
+  jsrVersionMetaUrl,
 } from "./constants.ts";
 import { UserError } from "./errors.ts";
+import { normalizePackagePath } from "./path.ts";
+
+export interface ModuleGraphDependency {
+  type: string;
+  kind: string;
+  specifier: string;
+}
+
+export interface ModuleGraphEntry {
+  dependencies?: ModuleGraphDependency[];
+}
+
+export type ModuleGraph2 = Record<string, ModuleGraphEntry>;
+
+export interface JsrVersionMeta {
+  exports?: Record<string, string>;
+  moduleGraph2?: ModuleGraph2;
+}
+
+export async function fetchVersionMeta(version: string): Promise<JsrVersionMeta> {
+  const response = await fetch(jsrVersionMetaUrl(version));
+  if (!response.ok) {
+    throw new Error(
+      `Failed to fetch version metadata for ${version} (${response.status}).`,
+    );
+  }
+  return (await response.json()) as JsrVersionMeta;
+}
+
+export function resolveEntryPath(meta: JsrVersionMeta): string {
+  return normalizePackagePath(meta.exports?.["."] ?? "./mod.ts");
+}
 
 export interface JsrPackageMeta {
   scope: string;
