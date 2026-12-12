@@ -5,8 +5,8 @@ export const ARCANE_PACKAGE = `@${ARCANE_SCOPE}/${ARCANE_NAME}`;
 export const JSR_META_URL =
   `https://jsr.io/@${ARCANE_SCOPE}/${ARCANE_NAME}/meta.json`;
 
-export function jsrModUrl(version: string): string {
-  return `https://jsr.io/@${ARCANE_SCOPE}/${ARCANE_NAME}/${version}/mod.ts`;
+export function jsrVersionMetaUrl(version: string): string {
+  return `https://jsr.io/@${ARCANE_SCOPE}/${ARCANE_NAME}/${version}_meta.json`;
 }
 
 export function jsrFileUrl(version: string, path: string): string {
